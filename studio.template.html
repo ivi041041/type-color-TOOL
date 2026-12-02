@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>字块 TypeColor-TOOL</title>
+<style>
+@font-face{font-family:SourceCode;src:url(data:font/woff2;base64,__FONT__) format('woff2');font-weight:300;font-style:normal;font-display:block}
+@font-face{font-family:HanFont;src:url(data:font/woff2;base64,__FONT_HAN__) format('woff2');font-weight:400;font-style:normal;font-display:block}
+*{font-synthesis:none;box-sizing:border-box}
+:root{--bg:#141414;--panel:#161616;--panel2:#1d1d1d;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--text:#f2f2ee;--muted:#8b8b84;--accent:#ffe508}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'PingFang SC','Microsoft YaHei',sans-serif;font-size:13px}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:12px 20px 10px;display:flex;flex-direction:column;overflow-y:auto}
+.brand-block{display:flex;flex-wrap:nowrap;align-items:center;column-gap:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.meta-line{margin-left:auto;display:flex;flex:none;align-items:baseline;gap:6px;white-space:nowrap;font-family:SourceCode,monospace;font-size:9.5px;letter-spacing:.2px;color:var(--muted);line-height:1.2}
+.mark{display:flex;gap:2px;height:20px;flex:none}
+.mark i{display:block;width:8px;border-radius:1px;background:#0ad8c3}
+.mark i:nth-child(2){background:#ff3db7}
+.mark i:nth-child(3){background:#ffe508}
+.brand-block strong{font-size:13.5px;font-weight:600;letter-spacing:-.4px;color:#fff;white-space:nowrap;flex:none}
+.meta-line #count{color:#666}
+section{padding:8px 0;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0}
+.section-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.title-actions{display:flex;gap:12px}
+.section-title h2{font-size:11.5px;font-weight:600;margin:0;color:var(--accent);letter-spacing:.7px}
+.align-toggle{display:flex;gap:6px;margin-bottom:6px}
+.align-btn{flex:1;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);padding:5px 0;font-size:11.5px;border-radius:6px;letter-spacing:.5px}
+.align-btn.active{background:var(--accent);color:#141414;border-color:var(--accent);font-weight:600}
+.align-btn:not(.active):hover{color:var(--text);border-color:var(--line2)}
+.small{font-size:10px;color:var(--muted);letter-spacing:.5px}
+textarea{width:100%;min-height:108px;resize:vertical;border:1px solid var(--line2);background:var(--panel2);padding:7px 10px;line-height:1.5;font-family:SourceCode,'Microsoft YaHei',monospace;font-size:12px;border-radius:7px;color:var(--text);white-space:pre;overflow:auto;tab-size:4;transition:border-color .15s}
+textarea:focus{border-color:rgba(255,229,8,.55)}
+textarea::placeholder{color:#64645e}
+.field{margin:5px 0}
+.field:first-of-type{margin-top:0}
+.field:last-child{margin-bottom:0}
+.field-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.field-head label{font-size:12px;color:#c9c9c3}
+.value{display:flex;align-items:center;gap:4px;font-family:SourceCode,monospace;font-size:10.5px;color:var(--muted)}
+input[type=number]{width:56px;padding:4px 6px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-family:SourceCode,monospace;font-size:11px;border-radius:5px;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:rgba(255,255,255,.15);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#f6f6f1;margin-top:-5px;border:0;box-shadow:0 1px 5px rgba(0,0,0,.55);transition:transform .12s}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15);background:var(--accent)}
+input[type=range]::-moz-range-track{height:3px;background:rgba(255,255,255,.15);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#f6f6f1;border:0}
+.swatches{display:flex;gap:7px}
+.swatch{flex:1;height:28px;border:1px solid var(--line2);padding:0;background:none;position:relative;overflow:hidden;border-radius:6px;cursor:pointer;transition:transform .12s}
+.swatch:hover{transform:translateY(-1px)}
+.swatch input{width:52px;height:54px;position:absolute;left:-12px;top:-12px;border:0;cursor:pointer;padding:0}
+.color-row{display:flex;align-items:center;gap:9px;margin-top:6px}
+.color-row input[type=color]{width:26px;height:26px;padding:0;border:1px solid var(--line2);background:transparent;cursor:pointer;border-radius:6px}
+.color-row label{font-size:12px;color:#c9c9c3}
+.color-grid{display:flex;gap:12px;margin-top:6px}
+.color-cell{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.color-cell label{font-size:11px;color:var(--muted);text-align:center}
+.color-cell input[type=color]{width:100%;height:28px;padding:0;border:1px solid var(--line2);background:transparent;border-radius:6px;cursor:pointer}
+.color-hex{margin:0 auto;font:10px SourceCode,monospace;color:var(--muted);text-align:center}
+.hex-btn{border:0;background:none;padding:0;font:10px SourceCode,monospace;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.hex-btn:disabled{text-decoration:none;opacity:.45;cursor:default}
+.color-row .color-action{margin-left:auto}
+input[type=color].mono-active{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+.text-btn{border:0;background:none;padding:0;font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.text-btn:hover{color:var(--accent)}
+.text-btn:disabled{opacity:.35;cursor:default;text-decoration:none}
+.text-btn:disabled:hover{color:var(--muted)}
+.export-row{display:flex;gap:8px}
+.export-row .button{flex:1}
+.record-row{margin-top:6px}
+.font-upload{display:flex;gap:8px;margin-top:8px}
+.upload-btn{flex:1;padding:7px 6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upload-btn.active{border-color:var(--accent);color:var(--accent)}
+.button.recording{opacity:1;cursor:default;background:rgba(255,61,61,.16);border-color:#ff3d3d;color:#ff6b6b}
+.button{border:1px solid var(--line2);background:transparent;padding:7px 12px;color:var(--text);font-size:12px;border-radius:7px;letter-spacing:.5px;transition:background .15s,border-color .15s}
+.button.primary{background:var(--accent);color:#141414;border-color:var(--accent);font-weight:600}
+.button:hover{background:rgba(255,255,255,.1);border-color:var(--line2)}
+.button.primary:hover{background:#fff06b;border-color:#fff06b}
+button:disabled{opacity:.4;cursor:wait}
+.workspace{min-width:0;background:var(--bg);display:flex;flex-direction:column;min-height:0}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:30px;overflow:auto}
+.sheet{line-height:0;max-width:100%}
+.sheet svg{width:100%;height:auto;display:block}
+.load-note{color:#777;line-height:2}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#262626;border:1px solid var(--line2);color:#f5f5f0;padding:11px 20px;z-index:5;box-shadow:0 8px 26px rgba(0,0,0,.55);border-radius:8px;max-width:90vw;font-size:12px}
+.toast[hidden]{display:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(max-width:900px){.layout{display:flex;flex-direction:column;height:auto}aside{border-right:0;border-bottom:1px solid var(--line)}.stage{min-height:58vh;padding:20px}}
+</style></head>
+<body><div class="layout"><aside>
+<div class="brand-block">
+<div class="mark" aria-hidden="true"><i></i><i></i><i></i></div><strong>字块TypeColor</strong>
+<div class="meta-line"><span id="dimensions">载入字体中</span><span id="count">0字</span></div>
+</div>
+<section><div class="section-title"><h2>输入文字</h2><button id="example" class="text-btn">载入示例</button></div><div class="align-toggle" role="group" aria-label="对齐方式"><button type="button" id="alignLeft" class="align-btn active" aria-pressed="true">左对齐</button><button type="button" id="alignRight" class="align-btn" aria-pressed="false">右对齐</button></div><label class="sr-only" for="text">排版内容</label><textarea id="text" wrap="off" spellcheck="false" placeholder="从第一个字开始…"></textarea><div class="font-upload"><button type="button" id="latinFontBtn" class="button upload-btn">上传英文字体</button><button type="button" id="hanFontBtn" class="button upload-btn">上传中文字体</button><input type="file" id="latinFontFile" accept=".ttf,.otf,.woff,.woff2" hidden><input type="file" id="hanFontFile" accept=".ttf,.otf,.woff,.woff2" hidden></div></section>
+<section><div class="section-title"><h2>字体与节奏</h2></div>
+<div class="field"><div class="field-head"><label for="gap">字符间距</label><div class="value"><input id="gapNum" type="number" min="-400" max="50" step="0.5" aria-label="字符间距数值">pt</div></div><input id="gap" type="range" min="-400" max="50" step="0.5"></div>
+<div class="field"><div class="field-head"><label for="lineSpacing">行间距</label><div class="value"><input id="lineSpacingNum" type="number" min="100" max="200" step="1" aria-label="行间距百分比">%</div></div><input id="lineSpacing" type="range" min="100" max="200" step="1"></div>
+<div class="field"><div class="field-head"><label for="size">字号</label><div class="value"><input id="sizeNum" type="number" min="20" max="60" aria-label="字号数值">px</div></div><input id="size" type="range" min="20" max="60" step="1"></div>
+<div class="field"><div class="field-head"><label for="fontStretch">字体宽度</label><div class="value"><input id="fontStretchNum" type="number" min="60" max="100" aria-label="字体宽度百分比">%</div></div><input id="fontStretch" type="range" min="60" max="100" step="1"></div>
+<div class="field"><div class="field-head"><label for="canvasWidth">画布最小宽度</label><div class="value"><input id="canvasWidth" type="number" min="240" max="4000" step="10">px</div></div></div></section>
+<section><div class="section-title"><h2>指定六色配色</h2><div class="title-actions"><button id="resetPalette" class="text-btn">恢复默认</button><button id="shuffle" class="text-btn">重新随机</button></div></div><div id="swatches" class="swatches"></div><div class="color-grid"><div class="color-cell"><label for="monoColor">统一单色</label><input id="monoColor" type="color" value="#ffe508" aria-label="统一单色"><button id="monoOff" class="hex-btn" disabled>#FFE508</button></div><div class="color-cell"><label for="background">画布背景</label><input id="background" type="color" aria-label="画布背景颜色"><span class="color-hex" id="bgHex"></span></div><div class="color-cell"><label for="textColor">文字颜色</label><input id="textColor" type="color" aria-label="文字颜色"><span class="color-hex" id="textHex"></span></div></div></section>
+<section><div class="section-title"><h2>下载</h2></div><div class="export-row"><button id="svg" class="button primary" disabled>导出 SVG</button><button id="png" class="button" disabled>导出 PNG</button></div><div class="record-row"><button id="record" class="button" style="width:100%" disabled>录制视频</button></div></section>
+</aside><main class="workspace"><div class="stage"><div class="sheet" id="sheet"><div class="load-note">正在准备字体…</div></div></div></main></div><div id="toast" class="toast" hidden role="status"></div>
+<script>
+/* opentype.js (MIT) — 自定义字体的真实轮廓解析，保证字块严格贴合字形可见轮廓 */
+__OPENTYPE_JS__
+</script>
+<script>
+'use strict';
+const FONT='__FONT__',FONT_HAN='__FONT_HAN__';
+const INITIAL_PALETTE=__PALETTE__;
+const METRICS=__METRICS__;
+const GLYPH_PATHS_GZ='__GLYPH_PATHS_GZ__';
+const GLYPH_BOUNDS_GZ='__GLYPH_BOUNDS_GZ__';
+async function inflate(b64){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));if(typeof DecompressionStream!=='function')throw new Error('浏览器不支持解压缩');const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text())}
+let GLYPH_BOUNDS,GLYPH_PATHS;
+function fontFor(char){const c=char.normalize('NFC');if(/[\p{Script=Han}　-〿＀-￯]/u.test(c))return 'han';return GLYPH_BOUNDS.latin[c]?'latin':GLYPH_BOUNDS.han[c]?'han':'latin'}
+/* 硬性规则：无论内置还是上传字体，每个可见字块宽度 = 字形真实可见轮廓宽度（去除 sidebearing），
+   位置严格贴合轮廓左右边缘。上传字体用 opentype.js 解析真实轮廓，与内置字体走同一套 1000-upm 轮廓管线。 */
+const customFonts={latin:null,han:null};
+const customGlyphCache={latin:new Map(),han:new Map()};
+// 上传字体使用独立族名，仅作用于输入框与画布；左侧工具栏界面字体保持内置不变。
+function familyFor(key){return key==='han'?(customFonts.han?'CustomHan':'HanFont'):(customFonts.latin?'CustomLatin':'SourceCode')}
+function textFontStack(){return `${familyFor('latin')},${familyFor('han')},'Microsoft YaHei',monospace`}
+function syncTextareaFont(){const ta=$('text');if(ta)ta.style.fontFamily=textFontStack()}
+function customGlyph(key,char){
+ const cf=customFonts[key];if(!cf||!cf.font)return null;
+ const normalized=char.normalize('NFC');const cache=customGlyphCache[key];
+ if(cache.has(normalized))return cache.get(normalized);
+ let result=null;
+ try{
+  const idx=cf.font.charToGlyphIndex(normalized);
+  if(idx!==undefined&&idx!==null&&idx>=0){
+   const glyph=cf.font.glyphs.get(idx);const upm=cf.font.unitsPerEm||1000;
+   const k=1000/upm,adv=glyph.advanceWidth||0;
+   // opentype.js 的原始 path 命令为 y-up 字体坐标（与内置 fontTools 轮廓同约定），
+   // 仅做 1000-upm 等比缩放，不翻转 y，交给 SVG/Canvas 统一的 -y 变换渲染，避免上下颠倒。
+   const cmds=glyph.path&&glyph.path.commands;
+   let d='';
+   if(cmds&&cmds.length){
+    for(const c of cmds){
+     if(c.type==='M')d+=`M${(c.x*k).toFixed(2)} ${(c.y*k).toFixed(2)}`;
+     else if(c.type==='L')d+=`L${(c.x*k).toFixed(2)} ${(c.y*k).toFixed(2)}`;
+     else if(c.type==='Q')d+=`Q${(c.x1*k).toFixed(2)} ${(c.y1*k).toFixed(2)} ${(c.x*k).toFixed(2)} ${(c.y*k).toFixed(2)}`;
+     else if(c.type==='C')d+=`C${(c.x1*k).toFixed(2)} ${(c.y1*k).toFixed(2)} ${(c.x2*k).toFixed(2)} ${(c.y2*k).toFixed(2)} ${(c.x*k).toFixed(2)} ${(c.y*k).toFixed(2)}`;
+     else if(c.type==='Z')d+='Z';
+    }
+   }
+   const gb=glyph.getBoundingBox();
+   if(d&&gb&&gb.x2>gb.x1&&gb.y1!==gb.y2){
+    result={path:d,x1:gb.x1*k,x2:gb.x2*k,adv:adv*k,upm:1000};
+   }
+  }
+ }catch(e){result=null}
+ cache.set(normalized,result);return result;
+}
+function glyphMetrics(char){
+const normalized=char.normalize('NFC'),key=fontFor(char),table=GLYPH_BOUNDS[key][normalized],family=familyFor(key),weight=key==='han'?400:300,unit=state.size/METRICS.upm;
+const custom=customGlyph(key,normalized);
+if(custom){
+ const inkLeft=custom.x1,inkRight=custom.x2;
+ return {path:custom.path,inkWidth:Math.max(0,inkRight-inkLeft)*unit,offset:-inkLeft*unit,width:custom.adv*unit,family,weight,source:'custom-outline'};
+}
+if(table&&!customFonts[key])return {path:GLYPH_PATHS[key][normalized],inkWidth:(table[1]-table[0])*unit,offset:-table[0]*unit,width:table[2]*unit,family,weight,source:'outline'};
+measure.font=`${weight} ${state.size}px ${family}`;const m=measure.measureText(char);
+if(/^ +$/.test(char))return {inkWidth:0,offset:0,width:(m.width||state.size*0.3)*char.length,family,weight,source:'browser'};
+/* 兜底（如 woff2 无法在本地解析）：仍以浏览器实测可见轮廓为准，块宽绝不使用含 sidebearing 的 advance */
+return {inkWidth:Math.max(0,m.actualBoundingBoxLeft+m.actualBoundingBoxRight),offset:m.actualBoundingBoxLeft,width:m.width,family,weight,source:'browser'};
+}
+const EXAMPLE='彩色的字， 错落有致；\n只需微调间距， 整段文字便会像诗一样，\n有了自己的节奏。\nHi, this is a color-shifting typewriter. \nWith a gentle touch on the letter-spacing, \nyour words begin to breathe\n—and find a rhythm of their own.';
+const TEXT_VERSION='example-20261201';
+const DEFAULT={text:EXAMPLE,textVersion:TEXT_VERSION,size:30,weight:300,gap:0,lineSpacing:100,stretch:100,fontStretch:90,hanStretch:90,canvasWidth:1040,padding:58,background:'#141414',textColor:'#ffffff',palette:INITIAL_PALETTE,paletteVersion:'six-20261118',monoColor:null,align:'left',seed:3719};
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+let state={...DEFAULT,palette:[...INITIAL_PALETTE]},tokens=[],layout=null,ready=false,timer,saveTimer;
+let measure;
+const ranges={size:[20,60],gap:[-400,50],lineSpacing:[100,200],fontStretch:[60,100],canvasWidth:[240,4000]};
+const PT=4/3;
+const gapPx=()=>state.gap*PT;
+const CJK_PUNCT=/[，。；：！？、…—–·「」『』【】（）《》〈〉“”‘’]/u;
+function normalize(raw){const s={...DEFAULT,palette:[...INITIAL_PALETTE]};if(raw&&typeof raw==='object'){const useStoredText=raw.textVersion===TEXT_VERSION&&typeof raw.text==='string';if(useStoredText)s.text=raw.text.slice(0,20000);for(const [k,[min,max]] of Object.entries(ranges)){const v=Number(raw[k]);if(Number.isFinite(v))s[k]=Math.max(min,Math.min(max,v))}if(!Number.isFinite(raw.fontStretch)&&Number.isFinite(raw.hanStretch))s.fontStretch=Math.max(60,Math.min(100,raw.hanStretch));if(raw.paletteVersion===s.paletteVersion){if(/^#[0-9a-f]{6}$/i.test(raw.background))s.background=raw.background;if(/^#[0-9a-f]{6}$/i.test(raw.textColor))s.textColor=raw.textColor;if(Array.isArray(raw.palette)&&raw.palette.length&&raw.palette.length<=24&&raw.palette.every(c=>/^#[0-9a-f]{6}$/i.test(c)))s.palette=[...raw.palette];s.monoColor=(raw.monoColor===null||/^#[0-9a-f]{6}$/i.test(raw.monoColor||''))?raw.monoColor??null:null}if(raw.align==='left'||raw.align==='right')s.align=raw.align;if(Number.isFinite(raw.seed))s.seed=raw.seed>>>0;}return s;}
+let stored;
+function randomIndex(){state.seed=(state.seed+0x6D2B79F5)>>>0;let t=state.seed;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return Math.floor(((t^(t>>>14))>>>0)/4294967296*state.palette.length)}
+const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'grapheme'}):null;
+function characters(t){t=t.replace(/\r\n?/g,'\n');return segmenter?Array.from(segmenter.segment(t),s=>s.segment):Array.from(t)}
+function synchronize(text){const a=characters(text);let start=0;while(start<a.length&&start<tokens.length&&a[start]===tokens[start].char)start++;let oldEnd=tokens.length,newEnd=a.length;while(oldEnd>start&&newEnd>start&&tokens[oldEnd-1].char===a[newEnd-1]){oldEnd--;newEnd--}tokens=[...tokens.slice(0,start),...a.slice(start,newEnd).map(char=>({char,color:randomIndex()})),...tokens.slice(oldEnd)];state.text=text;}
+function notify(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3200)}
+function save(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem('type-color-studio-v1',JSON.stringify({...state,colors:tokens.map(t=>t.color)}))}catch(e){}},250)}
+function measureSpace(){const unit=state.size/METRICS.upm;if(customFonts.latin){const sg=customGlyph('latin',' ');if(sg&&sg.adv>0)return sg.adv*unit;measure.font=`300 ${state.size}px ${familyFor('latin')}`;const m=measure.measureText(' ');if(m.width)return m.width}return GLYPH_BOUNDS.latin[' '][2]*state.size/METRICS.upm}
+function spaceUnit(){return measureSpace()}
+function syncUI(){for(const k of Object.keys(ranges)){if($(k))$(k).value=state[k];if($(k+'Num'))$(k+'Num').value=state[k]}const gapMin=-spaceUnit()/PT;for(const id of ['gap','gapNum']){if($(id))$(id).min=gapMin}$('text').value=state.text;const right=state.align==='right';$('text').style.textAlign=right?'right':'left';if($('alignLeft')){$('alignLeft').classList.toggle('active',!right);$('alignLeft').setAttribute('aria-pressed',String(!right));$('alignRight').classList.toggle('active',right);$('alignRight').setAttribute('aria-pressed',String(right))}$('background').value=state.background;if($('textColor'))$('textColor').value=state.textColor;if($('bgHex'))$('bgHex').textContent=state.background.toUpperCase();if($('textHex'))$('textHex').textContent=state.textColor.toUpperCase();if($('monoColor')){$('monoColor').value=state.monoColor||'#ffe508';$('monoColor').classList.toggle('mono-active',!!state.monoColor);$('monoOff').disabled=!state.monoColor;$('monoOff').textContent=(state.monoColor||'#ffe508').toUpperCase();$('monoOff').title=state.monoColor?'点击恢复随机彩色':''}renderSwatches()}
+function element(name,attrs={},text){const e=document.createElementNS(NS,name);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e}
+function render(){if(!ready)return;layout=calculate();$('sheet').replaceChildren(buildSVG());$('dimensions').textContent=`${layout.width}×${layout.height}`;$('count').textContent=`${tokens.filter(t=>t.char!=='\n').length}字`;if($('bgHex'))$('bgHex').textContent=state.background.toUpperCase();if($('textHex'))$('textHex').textContent=state.textColor.toUpperCase();save()}
+function renderSwatches(){$('swatches').replaceChildren();state.palette.forEach((color,i)=>{const label=document.createElement('label');label.className='swatch';label.title='修改第 '+(i+1)+' 种颜色';const input=document.createElement('input');input.type='color';input.value=color;input.setAttribute('aria-label',label.title);input.addEventListener('input',()=>{state.palette[i]=input.value;state.monoColor=null;syncUI();render()});label.append(input);$('swatches').append(label)})}
+function calculate(){measure.font=`${state.weight} ${state.size}px ${familyFor('latin')}`;measure.fontKerning='none';const scale=state.stretch/100,h=(METRICS.asc+METRICS.desc)/METRICS.upm*state.size,rowStep=h*(state.lineSpacing/100),asc=METRICS.asc/METRICS.upm*state.size,unit=state.size/METRICS.upm;let x=state.padding,row=0,maxX=state.padding,lineEdge=state.padding;const items=[];const gPx=gapPx();
+const spaceAdvance=measureSpace();
+function pushBlank(rawW,spaces){const gap=Math.max(gPx*spaces,-rawW);const w=Math.max(0,rawW+gap);items.push({glyphScale:scale,char:' ',path:undefined,family:'SourceCode',weight:state.weight,w,offset:0,x,y:state.padding+row*rowStep,color:null,blank:true,row});x+=w}
+function pushVisible(t,char,metrics){const glyphScale=scale*state.fontStretch/100;const w=metrics.inkWidth*glyphScale;const gap=Math.max(gPx,0);const item={glyphScale,char:char.normalize('NFC'),path:metrics.path,family:metrics.family,weight:metrics.weight,w,offset:metrics.offset,x,y:state.padding+row*rowStep,color:state.monoColor||state.palette[t.color%state.palette.length],blank:false,row};items.push(item);x+=w+gap;lineEdge=Math.max(lineEdge,item.x+item.w)}
+let prevNonSpace=null,lastWasWhitespace=false;
+for(const t of tokens){if(t.char==='\n'){maxX=Math.max(maxX,lineEdge);row++;x=state.padding;lineEdge=state.padding;prevNonSpace=null;lastWasWhitespace=false;continue}const char=t.char==='\t'?'    ':t.char;const blank=/^\s+$/u.test(char),metrics=glyphMetrics(char);
+if(blank){const spaces=Math.max(1,Math.round(metrics.width/spaceAdvance)||1);pushBlank(metrics.width,spaces);lastWasWhitespace=true;continue}
+if(prevNonSpace&&CJK_PUNCT.test(prevNonSpace)&&!lastWasWhitespace)pushBlank(spaceAdvance,1);
+pushVisible(t,char,metrics);prevNonSpace=char;lastWasWhitespace=false}
+maxX=Math.max(maxX,lineEdge);const width=Math.ceil(Math.max(state.canvasWidth,maxX+state.padding));const height=Math.ceil(Math.max(300,h+row*rowStep+state.padding*2));
+if(state.align==='right'){for(let r=0;r<=row;r++){const line=items.filter(i=>i.row===r);if(!line.length)continue;const lo=Math.min(...line.map(i=>i.x)),hi=Math.max(...line.map(i=>i.x+i.w));const shift=width-state.padding-hi;if(shift!==0)for(const i of line)i.x+=shift;if(lo+shift<state.padding)for(const i of line)i.x+=state.padding-(lo+shift)}}
+return {items,width,height,h,asc,scale,rows:row+1};}
+function svgFontFaces(){const b64=buf=>{let s='';const bytes=new Uint8Array(buf);const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));return btoa(s)};const fmt=m=>m==='font/woff2'?'woff2':m==='font/woff'?'woff':'truetype';const latin=customFonts.latin?`@font-face{font-family:CustomLatin;src:url(data:${customFonts.latin.mime};base64,${b64(customFonts.latin.buffer)}) format('${fmt(customFonts.latin.mime)}');font-weight:300;font-style:normal;}`:`@font-face{font-family:SourceCode;src:url(data:font/woff2;base64,${FONT}) format('woff2');font-weight:300;font-style:normal;}`;const han=customFonts.han?`@font-face{font-family:CustomHan;src:url(data:${customFonts.han.mime};base64,${b64(customFonts.han.buffer)}) format('${fmt(customFonts.han.mime)}');font-weight:400;font-style:normal;}`:`@font-face{font-family:HanFont;src:url(data:font/woff2;base64,${FONT_HAN}) format('woff2');font-weight:400;font-style:normal;}`;return latin+han}
+function buildSVG(embed=false){const l=layout,svg=element('svg',{xmlns:NS,width:l.width,height:l.height,viewBox:`0 0 ${l.width} ${l.height}`,role:'img','aria-label':'逐字彩色色块排版作品'});if(embed){const defs=element('defs'),style=element('style',{},svgFontFaces());defs.append(style);svg.append(defs)}svg.append(element('rect',{width:l.width,height:l.height,fill:state.background}));const blocks=element('g'),letters=element('g',{'font-family':textFontStack(),'font-size':state.size,'font-weight':state.weight,'font-kerning':'none',fill:state.textColor,style:'font-synthesis:none;font-variant-ligatures:none'});for(const item of l.items){if(item.blank)continue;blocks.append(element('rect',{x:item.x,y:item.y,width:item.w,height:l.h,fill:item.color}));const t=item.path?element('path',{d:item.path,'data-char':item.char,'data-font':item.family,transform:`translate(${item.x+item.offset*item.glyphScale} ${item.y+l.asc}) scale(${state.size/METRICS.upm*item.glyphScale} ${-state.size/METRICS.upm})`}):element('text',{'font-family':item.family,'font-weight':item.weight,x:item.offset,y:l.asc,transform:`translate(${item.x} ${item.y}) scale(${item.glyphScale} 1)`,'xml:space':'preserve'},item.char);letters.append(t)}svg.append(blocks,letters);return svg}
+function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+function bindUI(){
+try{stored=JSON.parse(localStorage.getItem('type-color-studio-v1'));if(stored)state=normalize(stored)}catch(e){}
+synchronize(state.text);
+if(stored&&Array.isArray(stored.colors)&&stored.colors.length===tokens.length&&stored.colors.every(n=>Number.isInteger(n)&&n>=0&&n<state.palette.length))tokens.forEach((t,i)=>t.color=stored.colors[i]);
+syncUI();
+syncTextareaFont();
+for(const [key,[min,max]]of Object.entries(ranges)){for(const id of [key,key+'Num']){if(!$(id))continue;$(id).addEventListener('input',e=>{if(e.target.value==='')return;const value=Number(e.target.value);if(!Number.isFinite(value))return;state[key]=Math.max(min,Math.min(max,value));const peer=$(id===key?key+'Num':key);if(peer)peer.value=state[key];syncUI();render()});$(id).addEventListener('change',()=>{$(id).value=state[key]})}}
+$('text').addEventListener('input',e=>{if(e.target.value.length>20000){e.target.value=e.target.value.slice(0,20000);notify('单份作品最多支持 20,000 个代码单元')}synchronize(e.target.value);render()});
+$('text').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const input=e.target;input.setRangeText('    ',input.selectionStart,input.selectionEnd,'end');input.dispatchEvent(new Event('input'))}});
+$('background').addEventListener('input',e=>{state.background=e.target.value;render()});
+if($('textColor'))$('textColor').addEventListener('input',e=>{state.textColor=e.target.value;render()});
+$('shuffle').addEventListener('click',()=>{state.monoColor=null;syncUI();tokens.forEach(t=>t.color=randomIndex());render()});
+$('resetPalette').addEventListener('click',()=>{state.palette=[...INITIAL_PALETTE];state.monoColor=null;syncUI();renderSwatches();render();notify('已恢复默认六色')});
+$('monoColor').addEventListener('input',e=>{state.monoColor=e.target.value;syncUI();render()});
+$('monoOff').addEventListener('click',()=>{state.monoColor=null;syncUI();render();notify('已恢复随机彩色')});
+function fontMime(name){const n=name.toLowerCase();if(n.endsWith('.woff2'))return 'font/woff2';if(n.endsWith('.woff'))return 'font/woff';if(n.endsWith('.otf'))return 'font/otf';return 'font/ttf'}
+async function loadCustomFont(key,file){
+ const family=key==='han'?'CustomHan':'CustomLatin',weight=key==='han'?400:300;
+ const buf=await file.arrayBuffer();
+ // 第一步（硬性）：用 opentype.js 解析真实轮廓，字块宽度与边缘一律以可见轮廓为准
+ let parsed=null,parseErr=null;
+ try{parsed=(typeof opentype!=='undefined'&&opentype.parse)?opentype.parse(new Uint8Array(buf.slice(0))):null}catch(pe){parseErr=pe}
+ if(!parsed){
+  const isWoff2=file.name.toLowerCase().endsWith('.woff2');
+  // 无法解析轮廓（如 woff2）时，仅允许退化为浏览器度量，并明确提示不保证严格贴轮廓
+  try{const face=new FontFace(family,buf.slice(0),{weight:String(weight)});await face.load();document.fonts.add(face)}catch(fe){throw new Error('font-unusable')}
+  customFonts[key]={buffer:buf.slice(0),mime:fontMime(file.name),name:file.name,font:null};
+  customGlyphCache[key].clear();
+  const btn=$(key==='han'?'hanFontBtn':'latinFontBtn');btn.classList.add('active');btn.textContent=file.name.length>14?file.name.slice(0,10)+'…'+file.name.split('.').pop():file.name;
+  await document.fonts.ready;syncTextareaFont();syncUI();render();
+  notify((key==='han'?'中文':'英文')+'字体已加载，但'+(isWoff2?'WOFF2 无法离线解析轮廓，未严格贴轮廓；请改用 TTF/OTF':'轮廓解析失败，未严格贴轮廓'));
+  return;
+ }
+ // 第二步：FontFace 仅作 <text>/空格兜底，失败不影响轮廓路径渲染
+ let faceOk=false;
+ try{const face=new FontFace(family,buf.slice(0),{weight:String(weight)});await face.load();document.fonts.add(face);faceOk=true}catch(fe){faceOk=false}
+ customFonts[key]={buffer:buf.slice(0),mime:fontMime(file.name),name:file.name,font:parsed};
+ customGlyphCache[key].clear();
+ const btn=$(key==='han'?'hanFontBtn':'latinFontBtn');btn.classList.add('active');btn.textContent=file.name.length>14?file.name.slice(0,10)+'…'+file.name.split('.').pop():file.name;btn.title=`${file.name}（仅本次打开有效，刷新后恢复默认字体）`;
+ await document.fonts.ready;syncTextareaFont();syncUI();render();
+ notify((key==='han'?'中文':'英文')+'字体已替换：'+file.name+(faceOk?'':'（浏览器字体注册失败，已用真实轮廓渲染）'));
+}
+for(const [key,btnId,inputId] of [['latin','latinFontBtn','latinFontFile'],['han','hanFontBtn','hanFontFile']]){
+ $(btnId).addEventListener('click',()=>$(inputId).click());
+ $(inputId).addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{await loadCustomFont(key,file)}catch(err){notify('字体加载失败，请确认是有效的 TTF / OTF / WOFF / WOFF2 文件')}finally{e.target.value=''}});}
+$('example').addEventListener('click',()=>{if(state.text&&state.text!==EXAMPLE&&!confirm('用示例替换当前文字？其他设置会保留。'))return;synchronize(EXAMPLE);$('text').value=state.text;render()});
+function setAlign(mode){if(state.align===mode)return;state.align=mode;syncUI();render()}
+$('alignLeft').addEventListener('click',()=>setAlign('left'));
+$('alignRight').addEventListener('click',()=>setAlign('right'));
+$('svg').addEventListener('click',()=>{const xml='<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(buildSVG(true));download(new Blob([xml],{type:'image/svg+xml;charset=utf-8'}),'TypeColor-TOOL.svg');notify('SVG 已导出，包含两款字体；推荐用浏览器打开')});
+$('png').addEventListener('click',async()=>{const l=layout,scale=2;if(l.width*scale>16384||l.height*scale>16384||l.width*l.height*scale*scale>40000000){notify('画布过大，请减少文字、字号或边距后导出 PNG；也可以导出 SVG');return}const button=$('png');button.disabled=true;try{await document.fonts.ready;const canvas=document.createElement('canvas');canvas.width=l.width*scale;canvas.height=l.height*scale;const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle=state.background;ctx.fillRect(0,0,l.width,l.height);paintFrame(ctx,l,new Set(l.items.filter(i=>!i.blank)));const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('无法生成图片');download(blob,'TypeColor-TOOL@2x.png');notify('PNG 已按 2 倍分辨率导出')}catch(e){notify('导出失败，请缩小画布后重试')}finally{button.disabled=false}});
+function paintFrame(ctx,l,visible){for(const item of l.items){if(item.blank)continue;if(!visible.has(item))continue;ctx.fillStyle=item.color;ctx.fillRect(item.x,item.y,item.w,l.h)}ctx.fillStyle=state.textColor;ctx.font=`${state.weight} ${state.size}px ${familyFor('latin')}`;ctx.fontKerning='none';ctx.textBaseline='alphabetic';for(const item of l.items){if(item.blank||!visible.has(item))continue;ctx.save();ctx.translate(item.x,item.y);ctx.scale(item.glyphScale,1);if(item.path){ctx.translate(item.offset,l.asc);ctx.scale(state.size/METRICS.upm,-state.size/METRICS.upm);ctx.fill(new Path2D(item.path))}else{ctx.font=`${item.weight} ${state.size}px ${item.family}`;ctx.fillText(item.char,item.offset,l.asc)}ctx.restore()}}
+const VIDEO_W=1920,VIDEO_H=1080,VIDEO_FPS=30,REVEAL_MS=2600;
+let recorder=null;
+$('record').addEventListener('click',async()=>{const btn=$('record');if(btn.disabled)return;
+ if(recorder){recorder.stop();return}
+ if(typeof MediaRecorder!=='function'){notify('当前浏览器不支持视频录制，请换用 Chrome 或 Edge');return}
+ const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+ if(!mime){notify('当前浏览器不支持视频录制，请换用 Chrome 或 Edge');return}
+ const l=layout;try{await document.fonts.ready;const canvas=document.createElement('canvas');canvas.width=VIDEO_W;canvas.height=VIDEO_H;const ctx=canvas.getContext('2d');const k=Math.min(VIDEO_W/l.width,VIDEO_H/l.height);const ox=(VIDEO_W-l.width*k)/2,oy=(VIDEO_H-l.height*k)/2;const draw=visible=>{ctx.fillStyle=state.background;ctx.fillRect(0,0,VIDEO_W,VIDEO_H);ctx.save();ctx.translate(ox,oy);ctx.scale(k,k);ctx.fillStyle=state.background;ctx.fillRect(0,0,l.width,l.height);paintFrame(ctx,l,visible);ctx.restore()};const stream=canvas.captureStream(VIDEO_FPS);recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:12_000_000});const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};recorder.onstop=()=>{download(new Blob(chunks,{type:mime}),'TypeColor-TOOL-1080p.webm');recorder=null;btn.classList.remove('recording');btn.textContent='录制视频';notify('1080P 视频已导出（WebM）')};recorder.start();btn.classList.add('recording');btn.textContent='结束录制';const nonBlank=l.items.filter(i=>!i.blank),total=nonBlank.length;const startTs=performance.now();
+ const tick=now=>{if(!recorder)return;const t=Math.min(1,(now-startTs)/REVEAL_MS);const count=t>=1?total:Math.min(total,Math.floor(t*total));draw(new Set(nonBlank.slice(0,count)));if(t<1&&recorder.state==='recording')requestAnimationFrame(tick)};
+ requestAnimationFrame(tick)}catch(e){recorder=null;btn.classList.remove('recording');btn.textContent='录制视频';notify('录制失败，请重试或改用 SVG/PNG 导出')}});
+}
+async function start(){try{
+[GLYPH_BOUNDS,GLYPH_PATHS]=await Promise.all([inflate(GLYPH_BOUNDS_GZ),inflate(GLYPH_PATHS_GZ)]);
+measure=document.createElement('canvas').getContext('2d');
+bindUI();
+await Promise.all([document.fonts.load(`300 ${state.size}px SourceCode`,'Hg'),document.fonts.load(`400 ${state.size}px HanFont`,'中文')]);await document.fonts.ready;if(!document.fonts.check(`300 ${state.size}px SourceCode`)||!document.fonts.check(`400 ${state.size}px HanFont`))throw new Error('字体未加载');ready=true;render();$('png').disabled=false;$('svg').disabled=false;$('record').disabled=false}catch(e){$('sheet').replaceChildren();const message=document.createElement('div');message.className='load-note';message.textContent='资源加载失败。请下载此 HTML 并使用新版 Chrome、Edge 或 Safari 打开。';$('sheet').append(message);$('dimensions').textContent='资源未就绪'}}start();
+</script>
+<!-- 内置字体：思源黑体 Source Han Sans SC（OFL 1.1）/ JetBrains Mono Light（OFL 1.1）。使用及传播须遵循各自字体授权。 -->
+</body></html>
